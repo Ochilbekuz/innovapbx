@@ -29,7 +29,7 @@ import type {
   SecurityEvent, SecuritySettings, SecurityStats, SecurityStatsParams, TestAlertResult, TollBlock,
   UpdateAlertSettingsPayload, UpdateSecuritySettingsPayload,
   // M3b — qarang ../../replica/m3b-contract.md
-  AmoConfigResult, ApiKey, Bitrix24ConnectResult, Bitrix24LicenseResult, Bitrix24PollResult, Bitrix24SetupResult,
+  AmoConfigResult, ApiKey, Bitrix24ConnectResult, Bitrix24LicenseResult, LicenseStatus, Bitrix24PollResult, Bitrix24SetupResult,
   BitrixConfigResult, CreateApiKeyPayload, CreateWebhookPayload, CreatedApiKey,
   CreatedWebhook, CrmProvider, CrmTestResult, CrmUser, CrmUserMapEntry, IntegrationsSettings, ListDeliveriesParams, OneCSample,
   RecordingSettings, RotatedWebhookSecret, TestWebhookResult, UpdateAmoPayload, UpdateBitrixPayload,
@@ -333,6 +333,8 @@ export interface ApiClient {
   setupBitrix24(): Promise<Bitrix24SetupResult>;
   disconnectBitrix24(): Promise<void>;
   bitrix24License(): Promise<Bitrix24LicenseResult>;
+  /** Pullik imkoniyatlar (litsenziya) holati — auth shart emas. */
+  license(): Promise<LicenseStatus>;
 
   // 1C — tayyor namunalar
   listOneCSamples(): Promise<{ items: OneCSample[] }>;

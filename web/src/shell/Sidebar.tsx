@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { BookOpenText, ChevronDown, PanelLeftClose, Pin } from 'lucide-react';
+import { BookOpenText, ChevronDown, Lock, PanelLeftClose, Pin } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { LiveDot } from '@/ui/Status';
 import { BrandMark } from './BrandMark';
 import { accordionNext, isNavToggleShortcut, loadNavMode, saveNavMode, type NavMode } from './navMode';
+import { isFeatureLocked } from '@/auth/license';
 import { byGroup, GROUP_META, GROUP_ORDER, SCREENS, type ScreenDef, type ScreenGroupId } from './screens';
 
 /**
@@ -25,6 +26,9 @@ const PEEK_OPEN_MS = 120;
 const PEEK_CLOSE_MS = 280;
 
 type NavEntry = Pick<ScreenDef, 'id' | 'path' | 'icon' | 'live' | 'count'>;
+
+/** Imkoniyat yuklangach va slug yo'q bo'lsa — qulf belgisi (element yashirilmaydi, upsell uchun). */
+const isLocked = (it: ScreenDef, features: string[] | undefined) => Boolean(it.feature) && isFeatureLocked(features, it.feature!);
 
 const accentStyle = (token: string) => ({ '--nav-accent': `var(--c-${token})` }) as CSSProperties;
 
@@ -67,8 +71,9 @@ function ItemBadges({ item: it, showUpdateDot }: { item: NavEntry; showUpdateDot
   );
 }
 
-function NavItem({ item: it, on, focusable, rail, showUpdateDot, onNavigate }: {
+function NavItem({ item: it, on, focusable, rail, showUpdateDot, locked, onNavigate }: {
   item: NavEntry;
+  locked: boolean;
   on: boolean;
   /** Yopiq guruhdagi havolaga Tab bilan fokus tushmasin. */
   focusable: boolean;
@@ -79,7 +84,7 @@ function NavItem({ item: it, on, focusable, rail, showUpdateDot, onNavigate }: {
 }) {
   const { t } = useTranslation();
   const label = t(`nav.${it.id}`);
-  const named = railName(rail, label, showUpdateDot ? t('updateAvailableDot') : '');
+  const named = railName(rail, label, [showUpdateDot ? t('updateAvailableDot') : '', locked ? t('featureLocked.tooltip') : ''].filter(Boolean).join(', '));
   return (
     <li className="first:mt-0.5 last:mb-2">
       <Link
@@ -97,6 +102,7 @@ function NavItem({ item: it, on, focusable, rail, showUpdateDot, onNavigate }: {
         <ItemIcon icon={it.icon} on={on} />
         <span className="min-w-0 flex-1 truncate transition-opacity duration-base rail:opacity-0">{label}</span>
         <ItemBadges item={it} showUpdateDot={showUpdateDot} />
+        {locked && <Lock aria-hidden data-testid={`nav-lock-${it.id}`} className="text-sidebar-muted rail:hidden" />}
       </Link>
     </li>
   );
@@ -165,7 +171,8 @@ function ClosedGroupHint({ count, hasSignal }: { count: number; hasSignal: boole
   );
 }
 
-function NavGroup({ group, items, activeId, isOpen, rail, onToggle, onNavigate, updateDotId }: {
+function NavGroup({ group, items, activeId, isOpen, rail, onToggle, onNavigate, updateDotId, features }: {
+  features: string[] | undefined;
   group: ScreenGroupId;
   items: ScreenDef[];
   activeId: string | undefined;
@@ -195,7 +202,7 @@ function NavGroup({ group, items, activeId, isOpen, rail, onToggle, onNavigate, 
         <span aria-hidden className={cn('pointer-events-none absolute inset-y-1 -left-1.5 w-px rounded-full bg-nav/40 transition-opacity duration-base', isOpen ? 'opacity-100' : 'opacity-0')} />
         <ul className="min-h-0 overflow-hidden" aria-hidden={!isOpen || undefined}>
           {items.map((it) => (
-            <NavItem key={it.id} item={it} on={it.id === activeId} focusable={isOpen} rail={rail} showUpdateDot={it.id === updateDotId} onNavigate={onNavigate} />
+            <NavItem key={it.id} item={it} on={it.id === activeId} focusable={isOpen} rail={rail} showUpdateDot={it.id === updateDotId} locked={isLocked(it, features)} onNavigate={onNavigate} />
           ))}
         </ul>
       </div>
@@ -312,6 +319,8 @@ export type SidebarProps = {
   activeId: string | undefined;
   docsActive: boolean;
   permissions: string[] | undefined;
+  /** Ochiq pullik imkoniyatlar (`/litsenziya`); `undefined` — hali yuklanmagan (qulf ko'rsatilmaydi). */
+  features?: string[] | undefined;
   /** `showUpdateDot` ekranning `id`si (odatda `'update'`) yoki `null`. */
   updateDotId: string | null;
   /** /design namunasida — ramka ichida, global Ctrl+B ulanmaydi. */
@@ -322,7 +331,7 @@ export type SidebarProps = {
   footer?: ReactNode;
 };
 
-export function Sidebar({ activeId, docsActive, permissions, updateDotId, embedded, mobileOpen, onNavigate, footer }: SidebarProps) {
+export function Sidebar({ activeId, docsActive, permissions, features, updateDotId, embedded, mobileOpen, onNavigate, footer }: SidebarProps) {
   const { t } = useTranslation();
   const [mode, toggleMode] = useNavMode(!embedded);
   const rail = mode === 'rail';
@@ -354,11 +363,12 @@ export function Sidebar({ activeId, docsActive, permissions, updateDotId, embedd
                 onToggle={() => toggleGroup(g)}
                 onNavigate={onNavigate}
                 updateDotId={updateDotId}
+                features={features}
               />
             );
           })}
           <ul className="!mt-2 border-t border-sidebar-border pt-2.5" style={accentStyle('brand-fire')}>
-            <NavItem item={DOCS_NAV} on={docsActive} focusable rail={rail} showUpdateDot={false} onNavigate={onNavigate} />
+            <NavItem item={DOCS_NAV} locked={false} on={docsActive} focusable rail={rail} showUpdateDot={false} onNavigate={onNavigate} />
           </ul>
         </nav>
         {footer && <div className="shrink-0 border-t border-sidebar-border transition-opacity duration-base rail:invisible rail:opacity-0">{footer}</div>}

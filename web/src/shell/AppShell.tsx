@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import { LANGS, persistLanguage, type Lang } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { apiClient, useSession } from '@/api';
-import { useUpdateAvailableDot } from '@/api/queries';
+import { useLicense, useUpdateAvailableDot } from '@/api/queries';
 import { hasPermission } from '@/auth/permissions';
 import { Kbd } from '@/ui/Button';
 import { Segmented } from '@/ui/Field';
@@ -254,7 +254,8 @@ function useShellAccess(embedded?: boolean) {
   const isAdmin = hasPermission(permissions, '*');
   // M12 B4 — `/system/update`ni faqat haqiqiy adminlarga (`embedded` demo'da emas) soʻraydi, qarang ../../replica/m12-contract.md §B4.
   const updateAvailable = useUpdateAvailableDot(!embedded && isAdmin);
-  return { permissions, showSystem: Boolean(embedded) || isAdmin, updateDotId: updateAvailable ? 'update' : null };
+  const features = useLicense().data?.imkoniyat;
+  return { permissions, features, showSystem: Boolean(embedded) || isAdmin, updateDotId: updateAvailable ? 'update' : null };
 }
 
 /** Idempotent: sahifalar o'rtasida AppShell qayta mount bo'lsa ham bir marta ulanadi; logout `teardown()` chaqiradi. */
@@ -274,7 +275,7 @@ const screenAt = (pathname: string) => SCREENS.find((s) => isUnder(pathname, s.p
 export function AppShell({ active, title, crumbs = [], health, revision, system, call, children, embedded }: ShellProps) {
   const [navOpen, setNavOpen] = useState(false);
   const { pathname } = useLocation();
-  const { permissions, showSystem, updateDotId } = useShellAccess(embedded);
+  const { permissions, features, showSystem, updateDotId } = useShellAccess(embedded);
   const activeId = active ?? screenAt(pathname);
   const closeNav = () => setNavOpen(false);
   useSoftphoneBoot(embedded);
@@ -285,6 +286,7 @@ export function AppShell({ active, title, crumbs = [], health, revision, system,
         activeId={activeId}
         docsActive={isUnder(pathname, '/docs')}
         permissions={permissions}
+        features={features}
         updateDotId={updateDotId}
         embedded={embedded}
         mobileOpen={navOpen}

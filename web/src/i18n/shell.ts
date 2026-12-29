@@ -41,6 +41,7 @@ export const uz = {
   shortcutCtrl: 'Ctrl',
   navMode: { collapse: 'Menyuni yigʻish', pin: 'Menyuni qotirish', hint: '{{label}} (Ctrl+B)' },
   navActiveGroup: 'joriy sahifa shu boʻlimda',
+  featureLocked: { tooltip: 'Tarifingizda yoʻq', title: 'Bu imkoniyat tarifingizda yoʻq', body: 'Ushbu boʻlim joriy litsenziyaga kirmagan. Tarifni yangilang — imkoniyat darhol ochiladi.', cta: 'Tarifni yangilash' },
 };
 
 export const ru = {
@@ -84,6 +85,7 @@ export const ru = {
   shortcutCtrl: 'Ctrl',
   navMode: { collapse: 'Свернуть меню', pin: 'Закрепить меню', hint: '{{label}} (Ctrl+B)' },
   navActiveGroup: 'текущая страница в этом разделе',
+  featureLocked: { tooltip: 'Нет в вашем тарифе', title: 'Эта функция недоступна в вашем тарифе', body: 'Раздел не входит в текущую лицензию. Обновите тариф — функция откроется сразу.', cta: 'Обновить тариф' },
 };
 
 export const en = {
@@ -127,4 +129,5 @@ export const en = {
   shortcutCtrl: 'Ctrl',
   navMode: { collapse: 'Collapse menu', pin: 'Pin menu', hint: '{{label}} (Ctrl+B)' },
   navActiveGroup: 'current page is in this section',
+  featureLocked: { tooltip: 'Not in your plan', title: 'This feature is not in your plan', body: 'This section is not part of your current license. Upgrade your plan to unlock it.', cta: 'Upgrade plan' },
 };

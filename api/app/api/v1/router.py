@@ -1,7 +1,13 @@
 """v1 API — barcha routerlarni `/api/v1` ostida birlashtiradi."""
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from app.services.litsenziya import (
+    IMKONIYAT_AUTODIALER,
+    IMKONIYAT_INTEGRATSIYA,
+    imkoniyat_kerak,
+)
 
 from app.api.v1 import (
     access,
@@ -32,6 +38,7 @@ from app.api.v1 import (
     inbound_routes,
     integrations,
     ivrs,
+    litsenziya_api,
     live,
     me,
     migration,
@@ -117,16 +124,26 @@ router.include_router(security.router)
 router.include_router(sip_bans.router)
 router.include_router(settings_alerts.router)
 router.include_router(alerts.router)
-router.include_router(integrations.router)
+router.include_router(litsenziya_api.router)
+router.include_router(
+    integrations.router,
+    dependencies=[Depends(imkoniyat_kerak(IMKONIYAT_INTEGRATSIYA))],
+)
 router.include_router(crm.router)
 router.include_router(onec.router)
 router.include_router(recordings.router)
-router.include_router(settings_integrations.router)
+router.include_router(
+    settings_integrations.router,
+    dependencies=[Depends(imkoniyat_kerak(IMKONIYAT_INTEGRATSIYA))],
+)
 router.include_router(backups.router)
 router.include_router(settings_backup.router)
 router.include_router(migration.router)
 router.include_router(migration_ssh.router)
-router.include_router(campaigns.router)
+router.include_router(
+    campaigns.router,
+    dependencies=[Depends(imkoniyat_kerak(IMKONIYAT_AUTODIALER))],
+)
 router.include_router(network.router)
 router.include_router(pinsets.router)
 router.include_router(phonebook.router)

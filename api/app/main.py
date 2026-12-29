@@ -41,6 +41,10 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     `app/services/alerts.py`), SIP hujum himoyasi (§2, `app/services/sip_guard.py`)
     va trunk monitoringi (§5, `app/services/trunk_monitor.py`). Har biri mustaqil
     `*_ENABLED` bayroq bilan o'chiriladi, biri yiqilsa ikkinchisiga ta'sir qilmaydi."""
+    # Litsenziya. HECH QACHON istisno ko'tarmaydi — litsenziya serveri
+    # o'chiq bo'lsa ham PBX ishga tushishi shart (offline muhlat shu uchun).
+    from app.services import litsenziya as litsenziya_xizmati
+    await litsenziya_xizmati.boshlash()
     if settings.stale_job_recovery_enabled:
         await _recover_stale_jobs()
     if settings.startup_dialplan_regen_enabled:
@@ -159,6 +163,11 @@ def _m3b_jobs() -> list:
 
 
 app = FastAPI(title="Innova PBX API", version="0.1.0", lifespan=lifespan)
+
+# Litsenziya qorovuli. CORS'dan OLDIN qo'shiladi → CORS tashqarida qoladi va
+# 402 javobiga ham CORS sarlavhalari qo'shiladi.
+from litsenziya_klient.mahsulot import middleware_yasa  # noqa: E402
+app.add_middleware(middleware_yasa())
 
 app.add_middleware(
     CORSMiddleware,

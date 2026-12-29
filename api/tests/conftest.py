@@ -8,6 +8,13 @@ o'zgartiradigan binarlarni ishga tushirish butunlay taqiqlangan — kerak bo'lsa
 from __future__ import annotations
 
 import asyncio
+import os
+
+# Litsenziya tekshiruvini testlarda o'chiramiz: `litsenziya_klient.mahsulot`
+# import paytida `OCHIRILGAN` ni o'qiydi, shuning uchun app import'idan OLDIN
+# qo'yish shart. Dev/test = barcha imkoniyat ochiq. Gate'ning o'zi
+# `test_litsenziya_imkoniyat_unit.py` da alohida (OCHIRILGAN=False) sinaladi.
+os.environ.setdefault("LITSENZIYA_OCHIRILGAN", "1")
 
 import pytest
 

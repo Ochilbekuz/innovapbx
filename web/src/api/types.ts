@@ -1391,6 +1391,13 @@ export type Bitrix24License = {
   tariflar: Bitrix24LicenseTarif[];
 };
 /** `GET .../bitrix24/license` javobi. */
+/** `GET /litsenziya` — pullik imkoniyatlar holati (auth shart emas). `imkoniyat` — ochiq feature slug'lari. */
+export type LicenseDaraja = 'ok' | 'ogohlantirish' | 'faqat_oqish' | 'bloklangan';
+export type LicenseStatus = {
+  daraja: LicenseDaraja; sabab: string; xabar: string; mijoz: string; mahsulot: string; lid: string;
+  muddat: string | null; kun_qoldi: number | null; aloqa_kun_qoldi: number | null; imkoniyat: string[]; tafsilot: unknown;
+};
+
 export type Bitrix24LicenseResult = { connected: boolean; license: Bitrix24License | null; error: string | null };
 export type UpdateBitrixPayload = {
   enabled: boolean;

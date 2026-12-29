@@ -29,7 +29,7 @@ import type {
   SecurityEvent, SecuritySettings, SecurityStats, SecurityStatsParams, TestAlertResult, TollBlock,
   UpdateAlertSettingsPayload, UpdateSecuritySettingsPayload,
   // M3b — qarang ../../replica/m3b-contract.md
-  AmoConfigResult, ApiKey, Bitrix24ConnectResult, Bitrix24LicenseResult, Bitrix24PollResult, Bitrix24SetupResult,
+  AmoConfigResult, ApiKey, Bitrix24ConnectResult, Bitrix24LicenseResult, LicenseStatus, Bitrix24PollResult, Bitrix24SetupResult,
   BitrixConfigResult, CreateApiKeyPayload, CreateWebhookPayload, CreatedApiKey,
   CreatedWebhook, CrmProvider, CrmTestResult, CrmUser, CrmUserMapEntry, IntegrationsSettings, ListDeliveriesParams,
   OneCSample, RecordingSettings, RotatedWebhookSecret, TestWebhookResult, UpdateAmoPayload, UpdateBitrixPayload,
@@ -355,6 +355,7 @@ export const realClient: ApiClient = {
   pollBitrix24Connect: () => request<Bitrix24PollResult>('/integrations/crm/bitrix24/connect/poll', { method: 'POST' }),
   setupBitrix24: () => request<Bitrix24SetupResult>('/integrations/crm/bitrix24/setup', { method: 'POST' }),
   disconnectBitrix24: () => request<void>('/integrations/crm/bitrix24/disconnect', { method: 'POST' }),
+  license: () => request<LicenseStatus>('/litsenziya', { auth: false }),
   bitrix24License: () => request<Bitrix24LicenseResult>('/integrations/crm/bitrix24/license'),
 
   // 1C — tayyor namunalar (../../replica/m3b-contract.md §5 — "1C")

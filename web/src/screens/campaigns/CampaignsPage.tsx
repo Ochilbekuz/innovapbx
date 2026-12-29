@@ -8,6 +8,7 @@ import { useCanEdit } from '@/auth/permissions';
 import {
   campaignActions, campaignProgress, canEditCampaign, formatDays, formToPayload, formToUpdate, hhmm, type CampaignForm as FormState,
 } from '@/domain/campaigns';
+import { FeatureGate } from '@/shell/FeatureLocked';
 import { AppShellPage } from '@/shell/AppShellPage';
 import { Button } from '@/ui/Button';
 import { ConfirmDeleteModal } from '@/ui/ConfirmDeleteModal';
@@ -155,7 +156,13 @@ function EditorSlot({ editing, submitter }: { editing: Campaign | 'new' | null; 
 }
 
 /** S18 — kampaniyalar (avtoinformator / avtoterish): ro'yxat, jonli jarayon, yaratish, CSV import, boshqaruv. */
+/** S18 — «autodialer» imkoniyati tarifda bo'lmasa qulf paneli (backend ham 402 qaytaradi). */
 export function CampaignsPage() {
+  const { t } = useTranslation('campaigns');
+  return <FeatureGate feature="autodialer" title={t('title')}><CampaignsContent /></FeatureGate>;
+}
+
+function CampaignsContent() {
   const { t } = useTranslation('campaigns');
   const { data, isLoading, isError, refetch } = useCampaigns();
   const canManage = useCanEdit('apps');

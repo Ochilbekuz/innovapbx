@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Database, FileText, KeyRound, Webhook as WebhookIcon } from 'lucide-react';
 import { useAmoCrmConfig, useApiKeys, useBitrix24Config, useWebhooks } from '@/api/queries';
 import type { CrmStatusState } from '@/api/types';
+import { FeatureGate } from '@/shell/FeatureLocked';
 import { TabbedAdminPage } from '@/shell/TabbedAdminPage';
 import { Badge, type Tone } from '@/ui/Status';
 import { Button } from '@/ui/Button';
@@ -71,6 +72,11 @@ function OverviewTab({ onNavigate }: { onNavigate: (tab: string) => void }) {
 
 /** S15 — /settings/integrations: REST API, vebhuklar, Bitrix24/amoCRM, 1C, sozlamalar. Faqat admin. M3b. */
 export function IntegrationsPage() {
+  const { t } = useTranslation('integrations');
+  return <FeatureGate feature="integratsiya" title={t('title')}><IntegrationsContent /></FeatureGate>;
+}
+
+function IntegrationsContent() {
   return (
     <TabbedAdminPage
       ns="integrations" testId="integrations-page" defaultTab="overview"

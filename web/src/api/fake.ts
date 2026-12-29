@@ -154,7 +154,7 @@ import type {
   // M12 B4 — Kirish (SSH va veb-panel)
   AccessStateOut, AccessSshApplyIn, AccessWebApplyIn, AccessConfirmPublicResult, AccessPending,
   // Bitrix OAuth ulash — qarang ../../../bitrix-oauth-shartnoma.md
-  Bitrix24ConnectErrorCode, Bitrix24ConnectResult, Bitrix24License, Bitrix24LicenseResult, Bitrix24PollResult,
+  Bitrix24ConnectErrorCode, Bitrix24ConnectResult, Bitrix24License, Bitrix24LicenseResult, LicenseStatus, Bitrix24PollResult,
   Bitrix24Setup, Bitrix24SetupResult, Bitrix24SetupWarning,
 } from './types';
 import { API_KEY_SCOPES, DEVICE_VENDORS, EXTENSIONS_CSV_COLUMNS, WEBHOOK_EVENTS, WEBRTC_CODECS } from './types';
@@ -5397,6 +5397,14 @@ export function createFakeClient(
         status: { ...bitrixConfig.status, state: bitrixConfig.config.has_webhook_url ? 'ok' : 'disabled' },
       };
       auditAdd('update', 'crm_bitrix24_oauth_disconnect', null, 'Bitrix24', {});
+    },
+
+    async license(): Promise<LicenseStatus> {
+      await delay();
+      return {
+        daraja: 'ok', sabab: '', xabar: '', mijoz: 'Demo', mahsulot: 'innova-pbx', lid: '', muddat: null,
+        kun_qoldi: null, aloqa_kun_qoldi: null, imkoniyat: ['integratsiya', 'autodialer'], tafsilot: null,
+      };
     },
 
     async bitrix24License(): Promise<Bitrix24LicenseResult> {

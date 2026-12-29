@@ -130,6 +130,7 @@ export const qk = {
   amoCrmConfig: ['crm-amocrm'] as const,
   crmUsers: (provider: CrmProvider) => ['crm-users', provider] as const,
   bitrix24License: ['crm-bitrix24-license'] as const,
+  license: ['litsenziya'] as const,
   oneCSamples: ['1c-samples'] as const,
   integrationsSettings: ['integrations-settings'] as const,
   recordingSettings: ['recording-settings'] as const,
@@ -2104,4 +2105,9 @@ export function useDeleteDisa() {
     mutationFn: (id: string) => apiClient.deleteDisa(id),
     onSuccess: () => invalidate([qk.disa, ['targets'], qk.health, qk.revisions]),
   });
+}
+
+/** Pullik imkoniyatlar holati (`/litsenziya`). Kamdan-kam o'zgaradi — 5 daqiqa kesh. */
+export function useLicense() {
+  return useQuery({ queryKey: qk.license, queryFn: () => apiClient.license(), staleTime: 5 * 60_000 });
 }

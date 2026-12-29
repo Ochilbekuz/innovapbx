@@ -24,7 +24,10 @@ export type ScreenDef = {
   full?: boolean;
   count?: number;
   live?: boolean;
+  /** Pullik imkoniyat slug'i — yo'q bo'lsa sidebar qulf belgisi ko'rsatadi (ruxsat mantig'idan ayri). */
+  feature?: Feature;
 };
+export type Feature = 'integratsiya' | 'autodialer';
 
 const icon = (I: typeof Activity) => createElement(I);
 
@@ -72,7 +75,7 @@ export const SCREENS: ScreenDef[] = [
   { id: 'conference', reconId: 'S25', path: '/conference', icon: icon(Mic2), group: 'apps', full: true },
   { id: 'parking', reconId: 'S26', path: '/parking', icon: icon(ParkingSquare), group: 'apps', full: true },
   { id: 'blacklist', reconId: 'S27', path: '/blacklist', icon: icon(ShieldOff), group: 'apps', full: true },
-  { id: 'campaigns', reconId: 'S18', path: '/campaigns', icon: icon(Megaphone), group: 'apps', full: true },
+  { id: 'campaigns', reconId: 'S18', path: '/campaigns', icon: icon(Megaphone), group: 'apps', full: true, feature: 'autodialer' },
   // M9: shartnomada S-raqam berilmagan — yangi qo'shilgan ekranlar (M8 bilan bir xil izoh).
   { id: 'paging', reconId: 'S40', path: '/paging', icon: icon(RadioTower), group: 'apps', full: true },
   { id: 'phonebook', reconId: 'S41', path: '/phonebook', icon: icon(BookUser), group: 'apps', full: true },
@@ -97,7 +100,7 @@ export const SCREENS: ScreenDef[] = [
   // M8: shartnomada (m8-network-contract.md §5) S-raqam berilmagan — recon ro'yxatiga yangi qo'shilgan ekran.
   { id: 'network', reconId: 'S38', path: '/settings/network', icon: icon(EthernetPort), group: 'system', full: true },
   { id: 'featurecodes', reconId: 'S24', path: '/settings/feature-codes', icon: icon(Hash), group: 'system', full: true },
-  { id: 'integrations', reconId: 'S15', path: '/settings/integrations', icon: icon(Plug), group: 'system', full: true },
+  { id: 'integrations', reconId: 'S15', path: '/settings/integrations', icon: icon(Plug), group: 'system', full: true, feature: 'integratsiya' },
   { id: 'license', reconId: 'S19', path: '/settings/license', icon: icon(BadgeCheck), group: 'system', full: true },
   { id: 'users', reconId: 'S31', path: '/settings/users', icon: icon(UserCog), group: 'system', full: true },
   // M11 — qarang ../../replica/m11-update-contract.md. S-raqam yo'q (M8 `network`dagi kabi yangi qo'shilgan).

@@ -193,6 +193,11 @@ async def sweep_lost(session: AsyncSession, now: datetime) -> int:
 
 async def dialer_cycle(session_factory: async_sessionmaker, ami, now: datetime | None = None) -> int:
     now = now or utcnow()
+    # Ish-nuqta gate: autodialer imkoniyati litsenziyada bo'lmasa terilmaydi.
+    # API gate'ni chetlab o'tishga urinilsa ham bu yerda to'xtaydi.
+    from app.services.litsenziya import IMKONIYAT_AUTODIALER, imkoniyat_bor
+    if not imkoniyat_bor(IMKONIYAT_AUTODIALER):
+        return 0
     async with session_factory() as session:
         await sweep_lost(session, now)
         await session.commit()
